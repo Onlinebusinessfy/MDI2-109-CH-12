@@ -9,7 +9,7 @@ import retrofit2.http.Query // the sticky note
 // Retrofit writes the HOW for us.
 interface WeatherApiService {
     // GET = "please give me data". The text is added after the base URL.
-    @GET("date/2.5/weather")
+    @GET("data/2.5/weather")
     suspend fun getWeather(
         @Query("q") city: String,
         @Query("appid") apiKey: String,

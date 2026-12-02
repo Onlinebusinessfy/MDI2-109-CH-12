@@ -84,9 +84,19 @@ fun WeatherScreen() {
                                 // ASSIGNMENT 1, part A (about 6 lines)
                                 // Open the lunchbox with response.body()
                                 // If it isn't null, fill cityResult, tempResult, descResult
+                                val weather = response.body()
+
+                                if (weather != null){
+                                    cityResult = "City: ${weather.name}"
+                                    tempResult = "Temperature: ${weather.main.temp}"
+                                    descResult = "Description: ${weather.weather.firstOrNull()?.description ?: "--"}"
+                                }
+
+
                             } else {
                                 // ASSIGNMENT 1, part B (1 line) -- see Hour 3
                                 // Toast: "City not found. Check the name and try again."
+                                Toast.makeText(context, "City not found. Check the name and try again.", Toast.LENGTH_SHORT).show()
                             }
                         } catch (e: Exception) {
                             Toast.makeText(
@@ -96,8 +106,6 @@ fun WeatherScreen() {
                             ).show()
                         }
                     }
-
-                    Toast.makeText(context, "coming soon - $trimmedCity", Toast.LENGTH_SHORT).show()
                 }
             },
             modifier = Modifier
