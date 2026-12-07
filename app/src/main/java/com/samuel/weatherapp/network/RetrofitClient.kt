@@ -12,4 +12,12 @@ object RetrofitClient {
             .build() // Finish setup
             .create(WeatherApiService::class.java) // make the real menu
     }
+
+    val feedbackApiService: FeedbackApiService by lazy {
+        Retrofit.Builder()
+            .baseUrl(AppConstants.FEEDBACK_BASE_URL)
+            .addConverterFactory(GsonConverterFactory.create()) // JSON -> KOTLIN
+            .build() // Finish setup
+            .create(FeedbackApiService::class.java) // make the real menu
+    }
 }

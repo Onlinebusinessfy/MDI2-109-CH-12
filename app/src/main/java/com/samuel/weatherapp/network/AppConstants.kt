@@ -12,4 +12,7 @@ object AppConstants {
 
     // "metric" = Celsius + m/s.  "imperial" = Fahrenheit + mph.
     const val UNITS = "metric"
+
+    // YOUR APIDOG:
+    const val FEEDBACK_BASE_URL = "https://mock.apidog.com/m1/1426156-1440514-default/"
 }
