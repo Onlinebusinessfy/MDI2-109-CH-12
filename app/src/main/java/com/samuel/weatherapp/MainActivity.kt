@@ -32,11 +32,16 @@ import kotlinx.coroutines.withContext
 // ---- Class 2 import ----
 import android.util.Log
 import android.widget.Button
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.AssistChip
 import com.samuel.weatherapp.network.AppConstants
 import com.samuel.weatherapp.network.RetrofitClient
 
 // Class 3
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import com.samuel.weatherapp.data.FeedbackRequest
 
@@ -44,6 +49,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        RetrofitClient.init(this)
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
@@ -67,7 +73,8 @@ fun WeatherScreen() {
     var comment by remember { mutableStateOf("") }
     var feedbackResult by remember { mutableStateOf("") }
     var currentCity by remember { mutableStateOf("") }
-
+    var recentSearches by remember { mutableStateOf(listOf<String>())}
+    var feedbackLoading by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -113,6 +120,7 @@ fun WeatherScreen() {
                                     // 1. windResult line   2. humidityResult line   (copy the tempResult line)
                                     windResult = "Wind: ${weather.wind.speed} m/s"
                                     humidityResult = "Humidity: ${weather.main.humidity}%"
+                                    recentSearches = (listOf(weather.name) + recentSearches.filter { it != weather.name }).take(5)
                                 }
                             } else {
                                 when (response.code()) {
@@ -170,6 +178,25 @@ fun WeatherScreen() {
         Text(windResult, fontSize = 18.sp, modifier = Modifier.padding(top = 8.dp))
         Text(humidityResult, fontSize = 18.sp, modifier = Modifier.padding(top = 8.dp))
 
+        if (recentSearches.isNotEmpty()) {
+            Text("Recent Searches", fontSize = 14.sp, modifier = Modifier.padding(top = 16.dp))
+            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 4.dp)) {
+                recentSearches.forEach {
+                    recentCity ->
+                    AssistChip(
+                        onClick = { city = recentCity },
+                        label = { Text(recentCity) },
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
+                }
+            }
+        }
+
+        OutlinedButton(onClick = {
+            RetrofitClient.clearCache()
+            Toast.makeText(context, "Cache cleared", Toast.LENGTH_SHORT).show()
+            }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+            ) { Text("Clear Cache") }
 
         HorizontalDivider(modifier = Modifier.padding(top = 24.dp, bottom = 16.dp))
         Text("How do you feel about today's weather?", fontSize = 16.sp)
@@ -202,6 +229,18 @@ fun WeatherScreen() {
                 } else if (comment.isBlank()) {
                     Toast.makeText(context, "Please leave a comment", Toast.LENGTH_SHORT).show()
                 } else {
+                    // Assignment 4
+                    // Steps to complete:
+                    // 1. Declare "var feedbackLoading by remember { mutableStateOf(false) }"
+                    //    near the top of WeatherScreen(), next to the other state variables    DONE
+                    // 2. Set feedbackLoading = true right before the feedback scope.launch { } DONE
+
+                    feedbackLoading = true
+
+                    // 3. Set feedbackLoading = false inside a finally { } wrapped around the
+                    //    feedback try/catch -- same shape as Get Weather's finally block DONE
+                    // 4. On the Submit Feedback Button: add enabled = !feedbackLoading,
+                    //    and swap its Text to "Submitting..." while feedbackLoading is true DONE
                     scope.launch {
                         try {
                             val request =
@@ -230,13 +269,17 @@ fun WeatherScreen() {
                             }
                         } catch (e: Exception) {
                             feedbackResult = "Error submitting feedback. Check your connection."
+                        } finally {
+                            feedbackLoading = false
                         }
                     }
                 }
-            }, modifier = Modifier
+            },
+            enabled = !feedbackLoading,
+            modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 8.dp)
-        ) { Text("Submit Feedback") }
+        ) { Text(if (feedbackLoading) "Submitting..." else "Submit feedback") }
         Text(feedbackResult, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
     }
 }
